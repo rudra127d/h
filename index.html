@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Rotating Heart ❤️</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      overflow: hidden;
+    }
+    h1 {
+      position: absolute;
+      top: 20px;
+      width: 100%;
+      text-align: center;
+      color: white;
+      font-size: 2.5rem;
+      font-family: sans-serif;
+      text-shadow: 0 0 15px red;
+    }
+  </style>
+</head>
+<body>
+  <h1>Srishti ❤️</h1>
+
+  <!-- Three.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.155.0/build/three.min.js"></script>
+
+  <script>
+    // Scene, Camera, Renderer बनाना
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(
+      75,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      1000
+    );
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x000000);
+    document.body.appendChild(renderer.domElement);
+
+    // लाइट्स
+    const light = new THREE.PointLight(0xffffff, 1.2);
+    light.position.set(10, 10, 20);
+    scene.add(light);
+
+    const ambient = new THREE.AmbientLight(0xff0000, 0.3);
+    scene.add(ambient);
+
+    // दिल का शेप (Heart Shape)
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.bezierCurveTo(0, 1.5, -1.5, 1.5, -1.5, 0);
+    shape.bezierCurveTo(-1.5, -1.5, 0, -1.5, 0, -3);
+    shape.bezierCurveTo(0, -1.5, 1.5, -1.5, 1.5, 0);
+    shape.bezierCurveTo(1.5, 1.5, 0, 1.5, 0, 0);
+
+    // दिल को 3D बनाना (ExtrudeGeometry)
+    const extrudeSettings = {
+      steps: 50,
+      depth: 0.5,
+      bevelEnabled: true,
+      bevelThickness: 0.2,
+      bevelSize: 0.1,
+      bevelSegments: 5,
+    };
+
+    const geometry = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+    const material = new THREE.MeshPhongMaterial({
+      color: 0xff0000,
+      shininess: 100,
+      specular: 0xffffff,
+    });
+
+    const heart = new THREE.Mesh(geometry, material);
+    heart.rotation.x = Math.PI;
+    scene.add(heart);
+
+    camera.position.z = 8;
+
+    // विंडो रीसाइज़ हैंडल करना
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // एनिमेशन लूप (दिल घूमेगा)
+    function animate() {
+      requestAnimationFrame(animate);
+      heart.rotation.y += 0.02; // Y-axis पर घूमे
+      heart.rotation.x += 0.005; // हल्का X पर भी घूमे
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
